@@ -1,12 +1,13 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+﻿import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cookies, headers } from "next/headers";
+import { findPost } from "./database";
 
 export const users = [
-  { id: "user-a", name: "User A", role: "user" },
-  { id: "user-b", name: "User B", role: "user" },
-  { id: "admin", name: "Admin", role: "admin" },
+  { id: "user-a", name: "김민준", role: "user" },
+  { id: "user-b", name: "이서연", role: "user" },
+  { id: "admin", name: "운영팀", role: "admin" },
 ] as const;
 export type User = typeof users[number];
 export type Mode = "vulnerable" | "fixed";
@@ -63,7 +64,7 @@ export async function currentUser(): Promise<User | null> {
 }
 export function readPost(user: User | null, id: number) {
   if (!user) return { status: 401, error: "로그인이 필요합니다." } as const;
-  const post = posts.find(post => post.id === id);
+  const post = findPost(id);
   if (!post) return { status: 404, error: "게시글을 찾을 수 없습니다." } as const;
   if (getMode() === "fixed" && post.visibility === "private" && post.ownerId !== user.id && user.role !== "admin")
     return { status: 403, error: "작성자 또는 관리자만 조회할 수 있습니다." } as const;
@@ -74,3 +75,4 @@ export async function localMutation(request: Request) {
   return isDev() && request.headers.get("host") === "127.0.0.1:4000"
     && request.headers.get("origin") === "http://127.0.0.1:4000";
 }
+

@@ -1,17 +1,10 @@
-import Link from "next/link";
-import { currentUser, posts, users } from "../lib/board";
-import ModePanel from "./components/ModePanel";
-export default async function Home() {
-  const user = await currentUser();
-  return <><div className="page-heading"><div><div className="eyebrow">COMMUNITY / BOARD</div><h1>자유 게시판</h1><p>테스트 계정으로 로그인하고, 게시글 접근 권한을 확인해보세요.</p></div><span className="local-tag">● 로컬 실습 환경</span></div>
-    <ModePanel signedIn={!!user} />
-    <section className="panel"><div className="panel-heading"><h2>전체 게시글 <span>03</span></h2><small>고정 테스트 데이터</small></div>
-      <div className="table-scroll"><table><thead><tr><th>번호</th><th>제목</th><th>작성자</th><th>공개 상태</th></tr></thead><tbody>
-        {posts.map(post => <tr key={post.id}><td className="muted">{post.id}</td><td><Link className="post-link" href={"/posts/" + post.id}>{post.title}</Link>{user?.id === post.ownerId && <small className="mine">내 글</small>}</td><td>{users.find(u => u.id === post.ownerId)?.name}</td><td><span className={"badge " + post.visibility}>{post.visibility === "private" ? "비공개" : "공개"}</span></td></tr>)}
-      </tbody></table></div>
-      <div className="table-note">목록에는 제목과 공개 상태만 표시됩니다. 본문 조회 시 현재 모드의 권한 정책이 적용됩니다.</div>
-    </section>
-    <div className="info-grid"><section className="info"><span className="eyebrow">01 / ACCOUNT</span><h3>세 가지 테스트 계정</h3><p>User A, User B, Admin으로 로그인해 동일한 게시글의 접근 결과를 비교하세요.</p><Link href="/login">계정 선택하기 →</Link></section>
-      <section className="info"><span className="eyebrow">02 / REQUEST</span><h3>실제 HTTP 요청으로 확인</h3><p>개발 전용 Bearer 토큰과 브라우저 세션은 동일한 권한 검사 로직을 사용합니다.</p><code>GET /api/posts/102</code></section></div>
-  </>;
+﻿import Link from 'next/link';
+import { currentUser, users } from '../lib/board';
+import { allPosts, announcement } from '../lib/database';
+import ModePanel from './components/ModePanel';
+import Search from './components/Search';
+export default async function Home({searchParams}:{searchParams:Promise<{category?:string}>}) {
+ const user=await currentUser(), category=(await searchParams).category;
+ const posts=allPosts().filter(p=>!category || p.category===category);
+ return <><section className="hero"><div><span className="eyebrow">BUILD TOGETHER, GROW TOGETHER</span><h1>혼자 하던 고민을,<br/>함께 만드는 이야기로.</h1><p>개발자의 일상부터 새로운 프로젝트까지.<br/>우리의 다음 시작이 모이는 커뮤니티, 모여.</p><Link className="button accent" href="/write">내 이야기 나누기</Link></div><div className="hero-art" aria-hidden="true"><div className="art-window"><span>● ● ●</span><code>const community = &#123;<br/>&nbsp; ideas: '무한한 가능성',<br/>&nbsp; people: '함께하는 우리',<br/>&nbsp; next: '새로운 시작'<br/>&#125;;</code><b>오늘도, 한 걸음 더.</b></div></div></section><div className="announcement"><b>COMMUNITY NOTE</b><span>{announcement()}</span></div><div className="community-grid"><section><div className="page-heading"><div><span className="eyebrow">OUR COMMUNITY</span><h1>모두의 이야기</h1></div><Link href="/write" className="button accent">글쓰기</Link></div><div className="tabs">{['전체','자유','프로젝트','스터디','공지'].map(c=><Link className={(!category&&c==='전체')||category===c?'selected':''} key={c} href={c==='전체'?'/':'/?category='+c}>{c}</Link>)}</div><Search/><section className="panel"><div className="panel-heading"><h2>최근 이야기 <span>{posts.length}</span></h2><small>새로운 생각을 만나보세요</small></div>{posts.map(p=><Link className="feed-item" key={p.id} href={'/posts/'+p.id}><div className="feed-icon">{p.category==='스터디'?'S':p.category==='프로젝트'?'P':'#'}</div><div className="feed-main"><span className="category">{p.category} {p.visibility==='private'?'· 비공개':''}</span><h3>{p.title}</h3><p>{p.visibility==='private'?'작성자의 개인 기록입니다.':p.content.slice(0,90)}</p><small>{users.find(u=>u.id===p.ownerId)?.name} · {p.createdAt.slice(0,10)} · #{p.id}</small></div><span className="feed-more">읽기</span></Link>)}</section></section><aside className="sidebar"><section className="panel side-card"><span className="eyebrow">MY SPACE</span><div className="avatar">{user?user.name.slice(0,1):'M'}</div><h2>{user?user.name+'님, 반가워요':'함께하면 더 즐거워요'}</h2><p>경험을 나누고, 새로운 동료를 만나세요.</p><Link className="button accent" href={user?'/write':'/login'}>{user?'이야기 작성하기':'커뮤니티 시작하기'}</Link></section><section className="panel side-card"><span className="eyebrow">THIS WEEK</span><h2>이번 주 함께할 일</h2><p>01 &nbsp; 사이드 프로젝트 피드백</p><p>02 &nbsp; 수요일 온라인 스터디</p><p>03 &nbsp; 주말 모각코</p></section><section className="side-note"><h3>작은 질문도 환영해요.</h3><p>처음이라 어려운 순간,<br/>누군가는 같은 길을 걸었을 거예요.</p></section></aside></div><details className="lab-tools"><summary>VulnLab 테스트 환경 설정</summary><ModePanel signedIn={!!user}/><p>IDOR · 관리자 권한 검사 · SQL Injection · 저장형 XSS</p><Link href="/lab">연동 및 재현 가이드</Link></details></>;
 }

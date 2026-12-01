@@ -21,7 +21,7 @@ if (!fs.existsSync(".local/tokens.json")) {
   }, null, 2), { mode: 0o600, flag: "wx" });
 }
 process.env.VULNBOARD_SESSION_SECRET = randomBytes(48).toString("hex");
-fs.writeFileSync(".local/mode.json", JSON.stringify({ mode: "fixed" }));
+fs.writeFileSync(".local/mode.json", JSON.stringify({ mode: "vulnerable" }));
 const app = next({ dev: true, hostname: "127.0.0.1", port: 4000, dir: process.cwd() });
 await app.prepare();
 const handler = app.getRequestHandler();
@@ -42,4 +42,4 @@ const server = http.createServer((req, res) => {
   handler(req, res);
 });
 server.on("error", (error) => { console.error(error.message); process.exit(1); });
-server.listen(4000, "127.0.0.1", () => console.log("VulnBoard: http://127.0.0.1:4000 (기본: 수정 모드)"));
+server.listen(4000, "127.0.0.1", () => console.log("VulnBoard: http://127.0.0.1:4000 (기본: 취약 모드 · 가상 데이터 전용)"));
