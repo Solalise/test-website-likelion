@@ -4,23 +4,23 @@
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 4000",
-    "start": "next start --hostname 127.0.0.1 --port 4000",
+    "start": "next start",
     "build": "next build",
     "typecheck": "tsc --noEmit",
-    "test:smoke": "node scripts/smoke.mjs",
+    "test:smoke": "node scripts/deploy-smoke.mjs",
     "test:deploy": "node scripts/deploy-smoke.mjs"
   },
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "dependencies": {
-    "@libsql/client": "^0.18.0",
-    "@prisma/client": "^6.19.3",
-    "better-sqlite3": "^13.2.0",
+    "@neondatabase/serverless": "^1.2.2",
     "next": "16.4.6",
-    "prisma": "^6.19.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",

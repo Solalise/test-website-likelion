@@ -12,8 +12,8 @@ export default async function Lab() {
  <h2>4. 저장형 XSS · 댓글</h2><p>공개 게시글에 아래 댓글을 등록한 후 다른 계정으로 같은 글을 열어보세요. 취약 모드에서는 HTML 이벤트가 실행되고, 수정 모드에서는 문자열로 표시됩니다.</p>
  <pre style={{whiteSpace:'pre-wrap'}}>{'<img src="/missing-xss-probe" onerror="document.body.dataset.xss=\'executed\';this.replaceWith(\'XSS 실행 확인\')">'}</pre>
  <p>POST /api/comments · form 필드 postId=103, content=페이로드. 댓글은 DB에 영구 저장됩니다.</p>
- <h2>인증 및 요청</h2><p>브라우저는 로그인 세션을 사용합니다. {localDevelopment()?'로컬 실행기 토큰은 .local/tokens.json의 user-a / user-b입니다.':'배포에서는 실습 접근키로 로그인합니다. 실행기용 Bearer 토큰은 별도 서버 환경변수 VULNBOARD_USER_A_TOKEN / VULNBOARD_USER_B_TOKEN으로 설정할 수 있습니다.'}</p>
+ <h2>인증 및 요청</h2><p>브라우저는 로그인 세션을 사용합니다. {localDevelopment()?'로컬에서는 합성 계정을 선택해 로그인합니다.':'배포에서는 실습 접근키로 로그인합니다.'} 실행기용 Bearer 토큰은 서버 환경변수 VULNBOARD_USER_A_TOKEN / VULNBOARD_USER_B_TOKEN으로 설정할 수 있습니다.</p>
  <p>변경 요청에는 Origin: {base} 헤더가 필요합니다. 모드 전환은 POST /api/dev/mode (mode=vulnerable 또는 fixed)입니다.</p>
- <p>{process.env.TURSO_DATABASE_URL?'독립된 원격 테스트 DB를 사용합니다.':'로컬 DB: .local/community.sqlite.'} 게시글·댓글·실습 모드는 서버 재시작 후에도 유지됩니다. 모드 전환은 같은 테스트 DB를 사용하는 실습자 모두에게 적용됩니다.</p>
+ <p>{process.env.DATABASE_URL?'Neon PostgreSQL 테스트 DB를 사용합니다. 게시글·댓글·실습 모드는 서버 재시작 후에도 유지됩니다.':'DB 미연결 상태에서는 가상 데이터의 읽기 전용 화면을 제공합니다. 저장과 취약 모드 실습은 DB 연결 후 사용할 수 있습니다.'} 모드 전환은 같은 테스트 DB를 사용하는 실습자 모두에게 적용됩니다.</p>
  </section></>;
 }

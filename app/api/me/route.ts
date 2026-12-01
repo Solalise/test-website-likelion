@@ -1,8 +1,9 @@
+import { withApiErrors } from '../../../lib/api';
 import { currentUser } from "../../../lib/board";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+async function handleGET() {
   const user = await currentUser();
   const headers = {
     "Cache-Control": "no-store",
@@ -19,3 +20,5 @@ export async function GET() {
   const { id, name, role } = user;
   return Response.json({ id, name, role }, { headers });
 }
+
+export const GET = withApiErrors(handleGET);

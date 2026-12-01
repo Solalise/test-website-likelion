@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import { db, findPost } from './database';
+import { db, findPost, storedMode } from './database';
 import { appOrigin, equal, labEnabled, localDevelopment, sign, testTokens } from './runtime';
 
 export const users = [
@@ -17,12 +17,11 @@ export const posts = [
 export function isDev() { return localDevelopment(); }
 export async function getMode():Promise<Mode> {
  if(!labEnabled()) return 'fixed';
- const row=await db.prepare("SELECT value FROM settings WHERE key='mode'").get();
- return row?.value==='vulnerable'?'vulnerable':'fixed';
+ return await storedMode()==='vulnerable'?'vulnerable':'fixed';
 }
 export async function setMode(mode:Mode) {
  if(!labEnabled()) throw new Error('Isolated lab configuration required.');
- await db.prepare("INSERT INTO settings(key,value) VALUES('mode',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(mode);
+ await db.prepare("INSERT INTO settings(key,value) VALUES('mode',$1) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(mode);
 }
 export function makeSession(user: User) {
   const payload = Buffer.from(JSON.stringify({ id: user.id, expires: Date.now() + 8 * 60 * 60 * 1000 })).toString("base64url");
